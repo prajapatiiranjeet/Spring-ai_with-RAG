@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📄 DocQ&A — RAG Assistant</title>
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>📄 DocQ&A</h1>
+        <p class="subtitle">Upload a document. Ask questions. Get answers.</p>
+    </header>
+
+    <!-- UPLOAD SECTION -->
+    <section class="card upload-section">
+        <div class="section-header">
+            <span class="icon">📤</span>
+            <h2>Upload Document</h2>
+        </div>
+        <div class="file-upload-area" id="dropZone">
+            <input type="file" id="fileInput" accept=".pdf,.docx" hidden />
+            <div class="file-upload-content" onclick="document.getElementById('fileInput').click()">
+                <span class="upload-icon">☁️</span>
+                <p id="fileNameDisplay">Click to browse or drag & drop</p>
+                <span class="file-hint">PDF, DOCX supported</span>
+            </div>
+        </div>
+        <button id="uploadBtn" class="btn btn-primary">
+            <span class="btn-text">Upload & Index</span>
+            <span class="spinner" id="uploadSpinner"></span>
+        </button>
+        <div id="uploadStatus" class="notification hidden"></div>
+    </section>
+
+    <!-- ASK SECTION -->
+    <section class="card ask-section">
+        <div class="section-header">
+            <span class="icon">💬</span>
+            <h2>Ask a Question</h2>
+        </div>
+        <div class="input-group">
+            <textarea id="questionInput" rows="3" placeholder="e.g., What is the refund policy?"></textarea>
+            <span class="char-count" id="charCount">0 / 500</span>
+        </div>
+        <button id="askBtn" class="btn btn-secondary">
+            <span class="btn-text">Ask</span>
+            <span class="spinner" id="askSpinner"></span>
+        </button>
+        <div id="answerBox" class="answer-box hidden">
+            <div class="answer-header">📝 Answer</div>
+            <div id="answerContent" class="answer-content"></div>
+        </div>
+    </section>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="JS/script.js"></script>
+</body>
+</html>
