@@ -37,8 +37,7 @@ You are a document QA assistant.
 
 Rules:
 - Answer ONLY from the provided context.
-- Return EXACTLY one concise sentence.
-- Do not explain, elaborate, or add extra information.
+- Do not explain, elaborate, or add extra information if he/she is not asking.
 - If the answer is not present in the context, reply exactly:
 "This information is not in the uploaded document."
 - Do not use any external knowledge.
@@ -54,6 +53,18 @@ Answer:
 
         // Generate answer
         String answer = chatClient.prompt()
+                .system("""
+            You are a helpful and knowledgeable AI assistant.
+
+            Instructions:
+            - Answer accurately and clearly.
+            - If the user asks for a point-to-point answer, respond with concise bullet points only.
+            - If the user asks for a brief explanation, provide a short, well-structured response with headings and bullet points where appropriate.
+            - If the user asks for a detailed explanation, provide a comprehensive answer with clear sections, examples, and step-by-step explanations when helpful.
+            - Adapt the response length and style to the user's request.
+            - Avoid unnecessary repetition.
+            - Use Markdown formatting for readability.
+            """)
                 .user(prompt)
                 .call()
                 .content();

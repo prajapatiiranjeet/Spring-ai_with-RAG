@@ -18,7 +18,7 @@ public class RetrievalService {
 
     public List<Document> search(String query) {
         return vectorStore.similaritySearch(
-                SearchRequest.builder().query(query).topK(3).build()
+                SearchRequest.builder().query(query).topK(5).build()
         );
     }
 }

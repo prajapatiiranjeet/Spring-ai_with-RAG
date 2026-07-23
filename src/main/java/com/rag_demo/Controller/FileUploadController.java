@@ -2,6 +2,7 @@ package com.rag_demo.Controller;
 
 import com.rag_demo.Service.ChunkingService;
 import org.apache.tika.parser.microsoft.onenote.fsshttpb.streamobj.chunking.ChunkingFactory;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.document.DocumentReader;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -20,7 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -36,6 +39,11 @@ public class FileUploadController {
 
     @Autowired
     private EmbeddingModel embeddingModel;
+    private final ChatClient chatClient;
+
+    public FileUploadController(ChatClient chatClient) {
+        this.chatClient = chatClient;
+    }
 
 
     @PostMapping("/upload")
@@ -44,6 +52,7 @@ public class FileUploadController {
             // Extract content
             DocumentReader reader;
             String filename = file.getOriginalFilename();
+
 
             Resource resource = new InputStreamResource(file.getInputStream());
 
@@ -58,11 +67,50 @@ public class FileUploadController {
 
             List<Document> documents = reader.read();
 
+            List<Document> cleanedDocuments = documents.stream()
+                    .map(doc -> {
+
+                        String prompt = """
+                          You are an expert document formatting assistant.
+
+                          Clean the following extracted document.
+
+                           Rules:
+                           - Do not summarize.
+                           - Do not change meaning.
+                           - Preserve headings.
+                           - Preserve tables.
+                           - Remove broken line breaks.
+                           - Remove repeated headers and footers.
+                           - Return only the cleaned text.
+
+                           Document:
+
+                           %s
+                           """.formatted(doc.getText());
+
+                        String cleanedText = chatClient.prompt()
+                                .user(prompt)
+                                .call()
+                                .content();
+
+
+                        Map<String, Object> metadata = new HashMap<>(doc.getMetadata());
+
+                        metadata.entrySet().removeIf(entry -> entry.getValue() == null);
+
+                        return new Document(cleanedText, metadata);
+
+                    })
+                    .toList();
+
+
+
 //            String content = documents.stream()
 //                    .map(Document::getText)
 //                    .collect(Collectors.joining("\n"));
 
-              List<Document> chunks = chunkingService.split(documents);
+              List<Document> chunks = chunkingService.split(cleanedDocuments);
 //            System.out.println("Chunks to store: " + chunks.size());
 //            System.out.println("First chunk content: " + chunks.get(0).getText().substring(0, 100));
 
